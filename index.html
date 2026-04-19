@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bharath Kannan | CSE @ NIT Trichy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #e8001a;
+      --red-dim: #a80013;
+      --red-glow: rgba(232, 0, 26, 0.18);
+      --black: #080808;
+      --surface: #111111;
+      --surface2: #181818;
+      --border: #2a0008;
+      --text: #f0e8e8;
+      --muted: #8a7070;
+      --mono: 'Space Mono', monospace;
+      --display: 'Bebas Neue', sans-serif;
+      --body: 'DM Sans', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: var(--body);
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--red); }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: rgba(8,8,8,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--display);
+      font-size: 1.6rem;
+      letter-spacing: 3px;
+      color: var(--red);
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--red); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      position: relative;
+      padding: 6rem 3rem 4rem;
+      overflow: hidden;
+    }
+    .hero-grid-bg {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(232,0,26,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232,0,26,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridShift 20s linear infinite;
+    }
+    @keyframes gridShift {
+      from { background-position: 0 0; }
+      to { background-position: 60px 60px; }
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 900px; }
+    .hero-tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 4px;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.2s forwards;
+    }
+    .hero-name {
+      font-family: var(--display);
+      font-size: clamp(5rem, 14vw, 11rem);
+      line-height: 0.88;
+      letter-spacing: 2px;
+      color: var(--text);
+      opacity: 0;
+      animation: fadeUp 0.7s 0.4s forwards;
+    }
+    .hero-name span { color: var(--red); }
+    .hero-sub {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 1.8rem;
+      line-height: 1.7;
+      max-width: 520px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.6s forwards;
+    }
+    .hero-ctas {
+      display: flex; gap: 1rem; margin-top: 2.5rem; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.8s forwards;
+    }
+    .btn {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 0.8rem 2rem;
+      border: 1px solid var(--red);
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      transition: all 0.25s;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-primary:hover { background: transparent; color: var(--red); }
+    .btn-ghost { background: transparent; color: var(--red); }
+    .btn-ghost:hover { background: var(--red); color: #fff; }
+
+    .hero-scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      font-family: var(--mono); font-size: 0.6rem; letter-spacing: 3px; color: var(--muted);
+      text-transform: uppercase;
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 6rem 3rem; max-width: 1100px; margin: 0 auto; }
+    .section-label {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 0.6rem;
+    }
+    .section-title {
+      font-family: var(--display);
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      letter-spacing: 2px;
+      line-height: 1;
+      color: var(--text);
+      margin-bottom: 3rem;
+    }
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, var(--red) 0%, transparent 60%);
+      margin-bottom: 3rem;
+    }
+
+    /* ── ABOUT ── */
+    #about .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .about-text p {
+      font-size: 1.05rem;
+      line-height: 1.85;
+      color: var(--text);
+      margin-bottom: 1rem;
+      opacity: 0.85;
+    }
+    .about-text p strong { color: var(--red); font-weight: 500; }
+    .about-meta { display: flex; flex-direction: column; gap: 1.2rem; }
+    .meta-item {
+      border-left: 2px solid var(--red);
+      padding-left: 1.2rem;
+    }
+    .meta-item .meta-key {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .meta-item .meta-val {
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-top: 0.2rem;
+    }
+
+    /* ── SKILLS ── */
+    #skills .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .skill-block {
+      background: var(--surface);
+      padding: 1.8rem;
+      transition: background 0.2s;
+    }
+    .skill-block:hover { background: var(--surface2); }
+    .skill-block .skill-cat {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 1rem;
+    }
+    .skill-tags {
+      display: flex; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      padding: 0.3rem 0.7rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .tag:hover { border-color: var(--red); color: var(--red); }
+
+    /* ── PROJECTS ── */
+    #projects .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .project-card {
+      background: var(--surface);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.25s;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--red);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+    .project-card:hover::before { transform: scaleX(1); }
+    .project-card:hover { background: var(--surface2); }
+    .project-num {
+      font-family: var(--display);
+      font-size: 4rem;
+      color: var(--border);
+      position: absolute;
+      right: 1.5rem; top: 0.5rem;
+      line-height: 1;
+      transition: color 0.3s;
+    }
+    .project-card:hover .project-num { color: rgba(232,0,26,0.12); }
+    .project-name {
+      font-family: var(--display);
+      font-size: 1.6rem;
+      letter-spacing: 1px;
+      color: var(--text);
+      margin-bottom: 0.6rem;
+      position: relative; z-index: 1;
+    }
+    .project-desc {
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+    }
+    .project-stack { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem; }
+    .stack-pill {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      letter-spacing: 1px;
+      padding: 0.25rem 0.6rem;
+      background: rgba(232,0,26,0.08);
+      border: 1px solid rgba(232,0,26,0.25);
+      color: var(--red);
+    }
+    .project-link {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--red);
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      transition: gap 0.2s;
+    }
+    .project-link:hover { gap: 0.8rem; }
+
+    /* ── EXPERIENCE ── */
+    #experience .exp-list { display: flex; flex-direction: column; gap: 0; }
+    .exp-item {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 2rem;
+      padding: 2rem 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .exp-item::before {
+      content: '';
+      position: absolute; left: 200px; top: 0; bottom: 0; width: 1px;
+      background: var(--border);
+    }
+    .exp-period {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      color: var(--muted);
+      padding-top: 0.2rem;
+      text-transform: uppercase;
+    }
+    .exp-right {}
+    .exp-role {
+      font-family: var(--display);
+      font-size: 1.5rem;
+      letter-spacing: 1px;
+      color: var(--text);
+    }
+    .exp-org {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--red);
+      margin-top: 0.2rem;
+      letter-spacing: 1px;
+    }
+    .exp-desc {
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: var(--muted);
+      margin-top: 0.8rem;
+    }
+    .exp-desc li { margin-left: 1.2rem; margin-bottom: 0.3rem; }
+
+    /* ── INVOLVEMENT ── */
+    #involvement .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .inv-card {
+      background: var(--surface);
+      padding: 2rem;
+      transition: background 0.2s;
+    }
+    .inv-card:hover { background: var(--surface2); }
+    .inv-icon {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+    }
+    .inv-name {
+      font-family: var(--display);
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+    }
+    .inv-role {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 2px;
+      color: var(--red);
+      margin-bottom: 0.8rem;
+      text-transform: uppercase;
+    }
+    .inv-desc { font-size: 0.85rem; line-height: 1.65; color: var(--muted); }
+
+    /* ── CONTACT / FOOTER ── */
+    #contact {
+      text-align: center;
+      padding: 6rem 3rem;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      max-width: 100%;
+    }
+    #contact .section-label { justify-content: center; }
+    .contact-title {
+      font-family: var(--display);
+      font-size: clamp(3rem, 8vw, 7rem);
+      letter-spacing: 3px;
+      line-height: 1;
+      margin-bottom: 1.5rem;
+    }
+    .contact-title span { color: var(--red); }
+    .contact-sub {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+    }
+    .contact-links {
+      display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap;
+    }
+    footer {
+      background: var(--black);
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 3rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    footer p {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    footer p span { color: var(--red); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { gap: 1.5rem; }
+      section { padding: 4rem 1.5rem; }
+      #about .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .exp-item { grid-template-columns: 1fr; gap: 0.3rem; }
+      .exp-item::before { display: none; }
+      footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+
+    /* ── CURSOR TRAIL ── */
+    .cursor-dot {
+      width: 6px; height: 6px;
+      background: var(--red);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s;
+    }
+
+    /* ── REVEAL ANIMATION ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor-dot" id="cursorDot"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">BK_69</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#achievements">Wins</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero" style="max-width:100%; padding-top:0;">
+    <div class="hero-grid-bg"></div>
+    <div class="hero-content">
+      <p class="hero-tag">// CSE · NIT Trichy · 2023–2027</p>
+      <h1 class="hero-name">
+        BHAR<span>ATH</span><br>
+        KANNAN
+      </h1>
+      <p class="hero-sub">
+        Full-stack AI engineer · Backend systems · Blockchain researcher.<br>
+        Building RAG pipelines, GPU-accelerated crypto systems,<br>
+        and real-time distributed apps — from research to production.
+      </p>
+      <div class="hero-ctas">
+        <a href="https://github.com/bhxrath69" target="_blank" class="btn btn-primary">
+          ↗ GitHub
+        </a>
+        <a href="https://linkedin.com/in/bharathkannan" target="_blank" class="btn btn-ghost">
+          ↗ LinkedIn
+        </a>
+        <a href="mailto:kannanbharath57@gmail.com" class="btn btn-ghost">
+          ↗ Email Me
+        </a>
+      </div>
+    </div>
+    <div class="hero-scroll-hint">↓ scroll</div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="reveal">
+      <p class="section-label">// 01 — About</p>
+      <h2 class="section-title">WHO I AM</h2>
+      <div class="divider"></div>
+      <div class="about-grid">
+        <div class="about-text">
+          <p>
+            I'm a <strong>B.Tech CSE student at NIT Tiruchirapalli (CGPA: 6.73)</strong> building things that sit at the intersection of AI systems, backend engineering, and cryptography research. My work spans RAG pipelines, GPU-accelerated cryptographic benchmarking, AR mobile apps, and decentralized key management systems.
+          </p>
+          <p>
+            I interned at the <strong>OS & Cryptography Lab at NITT</strong>, where I achieved a <strong>38x GPU throughput improvement</strong> on SHA-256/Keccak-256 and benchmarked zk-SNARK proof generation with a 12x speedup. I also own the technical infrastructure for NITT's TransfiNITTe Hackathon platform and drive analytics for a <strong>20K+ follower</strong> community.
+          </p>
+          <p>
+            I cracked <strong>JEE Main at 96.7 percentile</strong> (top 3.3% nationally). Off the technical track, I mentor 5 freshman students, run quiz content for the English Lit Club, and have done community outreach at government schools teaching English communication.
+          </p>
+        </div>
+        <div class="about-meta">
+          <div class="meta-item">
+            <div class="meta-key">Institution</div>
+            <div class="meta-val">NIT Tiruchirapalli</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Degree</div>
+            <div class="meta-val">B.Tech Computer Science &amp; Engineering</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Duration</div>
+            <div class="meta-val">July 2023 – June 2027</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">CGPA</div>
+            <div class="meta-val">6.73</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Focus Areas</div>
+            <div class="meta-val">AI/ML · Full-Stack · Blockchain · DevOps</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Location</div>
+            <div class="meta-val">Tiruchirappalli, Tamil Nadu, India</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="reveal">
+      <p class="section-label">// 02 — Skills</p>
+      <h2 class="section-title">WHAT I WORK WITH</h2>
+      <div class="divider"></div>
+      <div class="skills-grid">
+        <div class="skill-block">
+          <div class="skill-cat">Languages</div>
+          <div class="skill-tags">
+            <span class="tag">Python</span>
+            <span class="tag">C++</span>
+            <span class="tag">Java</span>
+            <span class="tag">JavaScript</span>
+            <span class="tag">SQL</span>
+            <span class="tag">Bash</span>
+            <span class="tag">Solidity</span>
+          </div>
+        </div>
+        <div class="skill-block">
+          <div class="skill-cat">Frameworks &amp; Libraries</div>
+          <div class="skill-tags">
+            <span class="tag">Django REST</span>
+            <span class="tag">Node.js</span>
+            <span class="tag">FastAPI</span>
+            <span class="tag">React</span>
+            <span class="tag">Next.js</span>
+            <span class="tag">Streamlit</span>
+            <span class="tag">TensorFlow</span>
+            <span class="tag">Keras</span>
+            <span class="tag">Web3.py</span>
+          </div>
+        </div>
+        <div class="skill-block">
+          <div class="skill-cat">AI &amp; ML</div>
+          <div class="skill-tags">
+            <span class="tag">RAG Pipelines</span>
+            <span class="tag">LLM Integration</span>
+            <span class="tag">OpenAI API</span>
+            <span class="tag">Claude API</span>
+            <span class="tag">Ollama</span>
+            <span class="tag">ChromaDB</span>
+            <span class="tag">FAISS</span>
+            <span class="tag">Sentence Transformers</span>
+            <span class="tag">Pandas</span>
+            <span class="tag">NLTK</span>
+          </div>
+        </div>
+        <div class="skill-block">
+          <div class="skill-cat">DevOps &amp; Cloud</div>
+          <div class="skill-tags">
+            <span class="tag">Docker</span>
+            <span class="tag">Kubernetes</span>
+            <span class="tag">GitHub Actions</span>
+            <span class="tag">Nginx</span>
+            <span class="tag">AWS (EC2, S3, Lambda)</span>
+            <span class="tag">Firebase</span>
+            <span class="tag">Supabase</span>
+            <span class="tag">Terraform</span>
+            <span class="tag">Celery</span>
+          </div>
+        </div>
+        <div class="skill-block">
+          <div class="skill-cat">Databases &amp; Infra</div>
+          <div class="skill-tags">
+            <span class="tag">PostgreSQL</span>
+            <span class="tag">MySQL</span>
+            <span class="tag">SQLite</span>
+            <span class="tag">Redis</span>
+            <span class="tag">ChromaDB</span>
+            <span class="tag">FAISS</span>
+            <span class="tag">Prometheus</span>
+            <span class="tag">Grafana</span>
+          </div>
+        </div>
+        <div class="skill-block">
+          <div class="skill-cat">Tools &amp; Hardware</div>
+          <div class="skill-tags">
+            <span class="tag">Git / GitHub</span>
+            <span class="tag">Linux</span>
+            <span class="tag">Postman</span>
+            <span class="tag">Selenium</span>
+            <span class="tag">Power BI</span>
+            <span class="tag">Figma</span>
+            <span class="tag">CUDA</span>
+            <span class="tag">NVIDIA Nsight</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="reveal">
+      <p class="section-label">// 03 — Projects</p>
+      <h2 class="section-title">THINGS I'VE BUILT</h2>
+      <div class="divider"></div>
+      <div class="projects-grid">
+
+        <div class="project-card">
+          <span class="project-num">01</span>
+          <h3 class="project-name">Document Intelligence Platform</h3>
+          <p class="project-desc">Full-stack RAG application with automated book data collection via Selenium, semantic chunking with vector embeddings in ChromaDB, and LLM-powered summaries, genre classification, and recommendations. Redis caching eliminates redundant LLM calls; Celery handles async scraping jobs.</p>
+          <div class="project-stack">
+            <span class="stack-pill">Python</span>
+            <span class="stack-pill">Django REST</span>
+            <span class="stack-pill">ChromaDB</span>
+            <span class="stack-pill">FAISS</span>
+            <span class="stack-pill">Sentence Transformers</span>
+            <span class="stack-pill">Redis</span>
+            <span class="stack-pill">Celery</span>
+            <span class="stack-pill">React</span>
+            <span class="stack-pill">Claude API</span>
+          </div>
+          <a href="https://github.com/bhxrath69" target="_blank" class="project-link">View on GitHub →</a>
+        </div>
+
+        <div class="project-card">
+          <span class="project-num">02</span>
+          <h3 class="project-name">NITTgo — AR Campus App</h3>
+          <p class="project-desc">Backend architecture serving 500+ concurrent users during Pragyan fest. Supabase RLS policies for role-based access, Node.js REST APIs for GPS item drops with Mapbox integration, containerized with Docker behind Nginx. Maintained 99.6% uptime at peak festival load.</p>
+          <div class="project-stack">
+            <span class="stack-pill">Node.js</span>
+            <span class="stack-pill">Supabase</span>
+            <span class="stack-pill">Firebase</span>
+            <span class="stack-pill">Docker</span>
+            <span class="stack-pill">Nginx</span>
+            <span class="stack-pill">PostgreSQL</span>
+            <span class="stack-pill">Mapbox</span>
+          </div>
+          <a href="https://github.com/bhxrath69" target="_blank" class="project-link">View on GitHub →</a>
+        </div>
+
+        <div class="project-card">
+          <span class="project-num">03</span>
+          <h3 class="project-name">Supply Chain AI Copilot</h3>
+          <p class="project-desc">Local LLM-powered analytics assistant using Ollama + Phi-3 Mini at zero API cost. NL-to-Pandas code generation with schema-only prompting and sandboxed exec() to block prompt injection. Context-aware auto-charting with Plotly, multi-turn session state via Streamlit.</p>
+          <div class="project-stack">
+            <span class="stack-pill">Ollama</span>
+            <span class="stack-pill">Phi-3 Mini</span>
+            <span class="stack-pill">Pandas</span>
+            <span class="stack-pill">Plotly</span>
+            <span class="stack-pill">Streamlit</span>
+            <span class="stack-pill">NL2Code</span>
+          </div>
+          <a href="https://github.com/bhxrath69" target="_blank" class="project-link">View on GitHub →</a>
+        </div>
+
+        <div class="project-card">
+          <span class="project-num">04</span>
+          <h3 class="project-name">Decentralized Key Management</h3>
+          <p class="project-desc">Threshold cryptography architecture using Shamir Secret Sharing (k-of-n) to eliminate single points of failure. Solidity smart contracts on Ethereum for trust governance without on-chain message storage. Containerized with Docker Compose for reproducible local testnet deployment.</p>
+          <div class="project-stack">
+            <span class="stack-pill">Python</span>
+            <span class="stack-pill">Solidity</span>
+            <span class="stack-pill">Ethereum</span>
+            <span class="stack-pill">Web3.py</span>
+            <span class="stack-pill">Docker</span>
+            <span class="stack-pill">Shamir Secret Sharing</span>
+          </div>
+          <a href="https://github.com/bhxrath69" target="_blank" class="project-link">View on GitHub →</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="reveal">
+      <p class="section-label">// 04 — Experience</p>
+      <h2 class="section-title">WHERE I'VE WORKED</h2>
+      <div class="divider"></div>
+      <div class="exp-list">
+
+        <div class="exp-item">
+          <div class="exp-period">Jan 2025 — Present</div>
+          <div class="exp-right">
+            <div class="exp-role">Undergraduate Research Intern</div>
+            <div class="exp-org">OS &amp; Cryptography Lab · NIT Tiruchirapalli</div>
+            <ul class="exp-desc">
+              <li>GPU-Accelerated Hashing: Implemented SHA-256 and Keccak-256 on CUDA-enabled GPUs vs CPU baselines — achieved <strong style="color:var(--red)">38x throughput improvement</strong>, profiling memory bandwidth and warp occupancy using NVIDIA Nsight Compute.</li>
+              <li>BFT Simulation: Simulated PBFT consensus across 16-node distributed environments; measured latency and fault threshold behavior under adversarial conditions with f &lt; n/3 bounds.</li>
+              <li>ZKP Benchmark Pipeline: Benchmarked zk-SNARK (Groth16) proof generation on GPU vs CPU; quantified <strong style="color:var(--red)">12x proving speedup</strong> for circuits of 100K+ constraints, evaluating on-chain verification viability.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="exp-item">
+          <div class="exp-period">Aug 2024 — Present</div>
+          <div class="exp-right">
+            <div class="exp-role">Deputy Manager, Student Developer</div>
+            <div class="exp-org">Technical Council · NIT Trichy</div>
+            <ul class="exp-desc">
+              <li>Analytics Infrastructure: Built Google Analytics dashboards for a 20K+ follower platform; drove <strong style="color:var(--red)">35% engagement growth</strong> through data-driven content strategy.</li>
+              <li>Hackathon Platform: Owned technical requirements and API contracts for TransfiNITTe Hackathon platform; managed Figma-to-deployment pipeline across a 6-member dev team.</li>
+              <li>Cryptography Workshop: Designed and delivered hands-on workshop on hash functions, digital signatures, and smart contracts for <strong style="color:var(--red)">120+ participants</strong>.</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- INVOLVEMENT -->
+  <section id="involvement">
+    <div class="reveal">
+      <p class="section-label">// 05 — Involvement</p>
+      <h2 class="section-title">ON CAMPUS</h2>
+      <div class="divider"></div>
+      <div class="inv-grid">
+        <div class="inv-card">
+          <div class="inv-icon">📡</div>
+          <div class="inv-name">Technical Council</div>
+          <div class="inv-role">Deputy Manager · Student Developer</div>
+          <div class="inv-desc">Built analytics infra for 20K+ follower platform (35% engagement growth), owned TransfiNITTe Hackathon platform tech, and delivered cryptography workshops to 120+ participants.</div>
+        </div>
+        <div class="inv-card">
+          <div class="inv-icon">📖</div>
+          <div class="inv-name">Balls by Picasso</div>
+          <div class="inv-role">Quiz &amp; Debate | English Lit Club</div>
+          <div class="inv-desc">Contributing quiz content, hosting debates, and curating literary events for NITT's English Literature Club.</div>
+        </div>
+        <div class="inv-card">
+          <div class="inv-icon">📊</div>
+          <div class="inv-name">Business &amp; Management Club</div>
+          <div class="inv-role">Active Member</div>
+          <div class="inv-desc">Participating in case studies, business competitions, and strategy sessions bridging tech and business thinking.</div>
+        </div>
+        <div class="inv-card">
+          <div class="inv-icon">🏫</div>
+          <div class="inv-name">Community Outreach</div>
+          <div class="inv-role">English Communication · Government Schools</div>
+          <div class="inv-desc">Volunteered to teach English communication skills to students at government schools, with a focus on confidence and practical expression.</div>
+        </div>
+        <div class="inv-card">
+          <div class="inv-icon">🎓</div>
+          <div class="inv-name">NITT Mentorship</div>
+          <div class="inv-role">Peer Mentor · Aug 2024 – Present</div>
+          <div class="inv-desc">Guiding 5 freshman students in academic goal-setting, technical project ideation, and navigating the CSE curriculum at NIT Trichy.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACHIEVEMENTS -->
+  <section id="achievements">
+    <div class="reveal">
+      <p class="section-label">// 06 — Achievements</p>
+      <h2 class="section-title">MILESTONES</h2>
+      <div class="divider"></div>
+      <div class="inv-grid">
+        <div class="inv-card">
+          <div class="inv-icon">🏆</div>
+          <div class="inv-name">JEE Main 2023</div>
+          <div class="inv-role">96.7 Percentile · May 2023</div>
+          <div class="inv-desc">Top 3.3% nationally among 1.2M+ candidates. Gateway to NIT Tiruchirapalli — one of India's premier technical institutions.</div>
+        </div>
+        <div class="inv-card">
+          <div class="inv-icon">⚡</div>
+          <div class="inv-name">TransfiNITTe Hackathon</div>
+          <div class="inv-role">Technical Coordinator · 2024</div>
+          <div class="inv-desc">Coordinated the technical infrastructure for NITT's flagship industry hackathon — owned API contracts, platform architecture, and deployment pipeline.</div>
+        </div>
+        <div class="inv-card">
+          <div class="inv-icon">🔐</div>
+          <div class="inv-name">GPU Crypto Benchmarks</div>
+          <div class="inv-role">Research · OS &amp; Crypto Lab</div>
+          <div class="inv-desc">38x GPU throughput improvement on SHA-256/Keccak-256. 12x zk-SNARK proving speedup on 100K+ constraint circuits. Published-grade benchmarking under faculty supervision.</div>
+        </div>
+        <div class="inv-card">
+          <div class="inv-icon">🌐</div>
+          <div class="inv-name">NITTgo Production Deploy</div>
+          <div class="inv-role">Backend · Pragyan Fest 2024</div>
+          <div class="inv-desc">Served 500+ concurrent users during Pragyan fest with 99.6% uptime. Dockerized, Nginx-proxied, production-grade Node.js + Supabase backend.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <div id="contact">
+    <div class="reveal">
+      <p class="section-label" style="display:flex;justify-content:center;">// 07 — Contact</p>
+      <h2 class="contact-title">LET'S<br><span>CONNECT</span></h2>
+      <p class="contact-sub">Open to internships, research collabs, and interesting problems.</p>
+      <div class="contact-links">
+        <a href="https://github.com/bhxrath69" target="_blank" class="btn btn-primary">↗ GitHub</a>
+        <a href="https://linkedin.com/in/bharathkannan" target="_blank" class="btn btn-ghost">↗ LinkedIn</a>
+        <a href="mailto:kannanbharath57@gmail.com" class="btn btn-ghost">↗ Email</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 <span>Bharath Kannan</span> · NIT Trichy</p>
+    <p>Built with <span>♥</span> — No frameworks, pure HTML/CSS/JS</p>
+  </footer>
+
+  <script>
+    // Cursor dot
+    const dot = document.getElementById('cursorDot');
+    document.addEventListener('mousemove', e => {
+      dot.style.left = e.clientX + 'px';
+      dot.style.top = e.clientY + 'px';
+    });
+
+    // Scroll reveal
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    revealEls.forEach(el => observer.observe(el));
+
+    // Active nav highlight
+    const sections = document.querySelectorAll('section[id], div[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 120) current = s.id;
+      });
+      navLinks.forEach(a => {
+        a.style.color = a.getAttribute('href') === '#' + current ? 'var(--red)' : '';
+      });
+    });
+  </script>
+</body>
+</html>
